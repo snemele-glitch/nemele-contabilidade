@@ -137,6 +137,64 @@
   .reveal.on{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
+
+  /* ===== Movimento ===== */
+  .hero{position:relative;overflow:hidden}
+  #net{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .glow{position:absolute;width:720px;height:720px;left:50%;top:40%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(0,113,227,.18),rgba(124,77,255,.10) 40%,transparent 70%);
+    filter:blur(30px);z-index:0;animation:pulse 8s ease-in-out infinite;pointer-events:none}
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-46%,-54%) scale(1.15)}}
+  .hero .wrap{position:relative;z-index:1;will-change:transform,opacity}
+  .shine{background:linear-gradient(90deg,#0071e3,#7c4dff,#00a2ff,#0071e3);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:300% 0}}
+  .rot{display:inline-block;position:relative;color:var(--blue);white-space:nowrap}
+  .rot span{display:inline-block;animation:wordIn .6s cubic-bezier(.2,.8,.2,1)}
+  @keyframes wordIn{from{opacity:0;transform:translateY(60%) rotateX(-60deg);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  .hero .eyebrow,.hero h1,.hero .lead,.hero .actions,.hero .badge{opacity:0;animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+  .hero h1{animation-delay:.1s}.hero .lead{animation-delay:.25s}.hero .actions{animation-delay:.4s}.hero .badge{animation-delay:.55s}
+  @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+  .marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;background:#fff;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .track{display:flex;gap:48px;width:max-content;animation:slide 32s linear infinite}
+  .track span{font-weight:600;font-size:18px;color:var(--muted);white-space:nowrap}
+  .track span::before{content:"●";color:var(--blue);font-size:9px;vertical-align:middle;margin-right:14px}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  .card,.big-card,.price-box{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+  .card:hover,.big-card:hover{transform:translateY(-8px);box-shadow:0 24px 48px -16px rgba(0,113,227,.25)}
+  .card{position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(0,113,227,.12),transparent 40%)}
+  .card:hover::after{opacity:1}
+  .icon{transition:transform .5s}
+  .card:hover .icon{transform:rotate(-8deg) scale(1.12)}
+
+  .reveal{transition-delay:var(--d,0s)}
+  .reveal.from-left{transform:translateX(-40px)}
+  .reveal.from-right{transform:translateX(40px)}
+  .reveal.zoom{transform:scale(.92)}
+  .reveal.on{transform:none}
+
+  .steps{position:relative}
+  .progress{height:3px;background:var(--line);border-radius:3px;margin-top:48px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0071e3,#7c4dff);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+  .progress.on i{width:100%}
+  .steps{margin-top:28px}
+
+  .wa-float{animation:bob 3s ease-in-out infinite}
+  .wa-float::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--green);z-index:-1;animation:ping 2.4s cubic-bezier(0,0,.2,1) infinite}
+  @keyframes ping{0%{transform:scale(1);opacity:.6}80%,100%{transform:scale(1.8);opacity:0}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  @media (prefers-reduced-motion:reduce){
+    .glow,.shine,.track,.wa-float,.wa-float::before,.rot span{animation:none}
+    .hero .eyebrow,.hero h1,.hero .lead,.hero .actions,.hero .badge{opacity:1;animation:none}
+    #net{display:none}
+  }
+
   @media (max-width:760px){
     .links{display:none}
     .split{grid-template-columns:1fr}
@@ -164,9 +222,11 @@
 </nav>
 
 <header class="hero">
-  <div class="wrap">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap" id="heroInner">
     <p class="eyebrow">Regularização fiscal</p>
-    <h1>Seu CPF e seu CNPJ<br>em dia. Sem complicação.</h1>
+    <h1>Seu <span class="rot" id="rot"><span>CPF</span></span> em dia.<br><span class="shine">Sem complicação.</span></h1>
     <p class="lead">Eu cuido das pendências com a Receita, das obrigações do seu CNPJ e dos seus parcelamentos, para você voltar a ter tranquilidade.</p>
     <div class="actions">
       <a class="btn" href="https://wa.me/5531995585533?text=Ol%C3%A1%2C%20Nemele!%20Vim%20pelo%20site%20e%20gostaria%20de%20regularizar%20minha%20situa%C3%A7%C3%A3o%20fiscal." target="_blank" rel="noopener">Chamar no WhatsApp</a>
@@ -176,12 +236,17 @@
   </div>
 </header>
 
+<div class="marquee" aria-hidden="true"><div class="track">
+  <span>DCTFWeb</span><span>DAS-MEI</span><span>DASN-SIMEI</span><span>Imposto de Renda</span><span>Certidão negativa</span><span>Parcelamentos</span><span>Simples Nacional</span><span>Malha fina</span><span>CPF regular</span><span>CNPJ em dia</span>
+  <span>DCTFWeb</span><span>DAS-MEI</span><span>DASN-SIMEI</span><span>Imposto de Renda</span><span>Certidão negativa</span><span>Parcelamentos</span><span>Simples Nacional</span><span>Malha fina</span><span>CPF regular</span><span>CNPJ em dia</span>
+</div></div>
+
 <section id="servicos" class="alt">
   <div class="wrap">
     <h2 class="reveal">O que eu faço por você.</h2>
     <p class="sub reveal">Atendimento próximo e direto, do diagnóstico até a última guia paga.</p>
     <div class="grid">
-      <div class="card reveal">
+      <div class="card reveal zoom">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
         <h3>Regularização de pendências</h3>
         <p>Levanto tudo o que está em aberto e resolvo, para você voltar a ter certidão negativa.</p>
@@ -191,7 +256,7 @@
           <li>Emissão de certidões</li>
         </ul>
       </div>
-      <div class="card reveal">
+      <div class="card reveal zoom">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
         <h3>Obrigações acessórias do CNPJ</h3>
         <p>Entrego as declarações do seu CNPJ no prazo, evitando multas e bloqueios.</p>
@@ -201,7 +266,7 @@
           <li>Demais declarações da empresa</li>
         </ul>
       </div>
-      <div class="card reveal">
+      <div class="card reveal zoom">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3M8 17h6"/></svg></div>
         <h3>Acompanhamento de parcelamentos</h3>
         <p>Solicito o parcelamento e acompanho cada parcela para ele não ser cancelado.</p>
@@ -219,12 +284,12 @@
   <div class="wrap">
     <h2 class="reveal">Para quem precisa<br>se regularizar.</h2>
     <div class="split" style="--card-on-alt:var(--bg-alt)">
-      <div class="big-card reveal">
+      <div class="big-card reveal from-left">
         <span class="tag">Pessoa física</span>
         <h3>Seu CPF sem pendências.</h3>
         <p>Imposto de Renda em atraso, malha fina, débitos e CPF irregular. Eu organizo tudo e resolvo com você.</p>
       </div>
-      <div class="big-card reveal">
+      <div class="big-card reveal from-right" style="--d:.12s">
         <span class="tag">Pessoa jurídica</span>
         <h3>Sua empresa em dia.</h3>
         <p>MEI e pequenas empresas com declarações atrasadas, guias em aberto ou CNPJ com restrição.</p>
@@ -236,6 +301,7 @@
 <section id="como" class="alt">
   <div class="wrap">
     <h2 class="reveal">Simples assim.</h2>
+    <div class="progress reveal" id="prog"><i></i></div>
     <div class="steps">
       <div class="step reveal"><h3>Você me chama</h3><p>Uma mensagem no WhatsApp contando sua situação.</p></div>
       <div class="step reveal"><h3>Eu analiso</h3><p>Faço o diagnóstico e explico exatamente o que precisa ser feito.</p></div>
@@ -249,9 +315,9 @@
   <div class="wrap">
     <h2 class="reveal">Preço justo.<br>Sem surpresa.</h2>
     <p class="sub reveal">O valor final depende da sua situação, e você sabe o preço antes de começar.</p>
-    <div class="price-box reveal" style="background:var(--bg-alt)">
+    <div class="price-box reveal zoom" style="background:var(--bg-alt)">
       <p class="from">Serviços a partir de</p>
-      <p class="price"><small>R$</small>150</p>
+      <p class="price"><small>R$</small><span id="count" data-to="150">150</span></p>
       <div class="pay">
         <span class="chip" style="background:#fff">Pagamento à vista</span>
         <span class="chip" style="background:#fff">Pix</span>
@@ -286,14 +352,59 @@
 </a>
 
 <script>
-  (function(){
-    var els=document.querySelectorAll('.reveal');
-    if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return;}
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('on');io.unobserve(en.target);}});
-    },{threshold:.12});
-    els.forEach(function(e){io.observe(e)});
-  })();
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // atrasos em cascata para grupos
+  document.querySelectorAll('.grid,.steps').forEach(function(g){
+    Array.prototype.forEach.call(g.children,function(c,i){c.style.setProperty('--d',(i*0.12)+'s')});
+  });
+
+  // revelar ao rolar
+  var els=document.querySelectorAll('.reveal');
+  function onShow(el){
+    el.classList.add('on');
+    if(el.id==='prog')el.classList.add('on');
+    var c=el.querySelector&&el.querySelector('#count');
+    if(c&&!reduce){var to=+c.dataset.to,t0=null;c.textContent='0';
+      requestAnimationFrame(function step(t){t0=t0||t;var p=Math.min((t-t0)/1400,1);c.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)});}
+  }
+  if(!('IntersectionObserver' in window)||reduce){els.forEach(onShow)}
+  else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){onShow(e.target);io.unobserve(e.target)}})},{threshold:.15});
+    els.forEach(function(e){io.observe(e)});}
+
+  // palavra que alterna no título
+  var words=['CPF','CNPJ','MEI','IR'],wi=0,rot=document.getElementById('rot');
+  if(!reduce)setInterval(function(){wi=(wi+1)%words.length;rot.innerHTML='<span>'+words[wi]+'</span>'},2200);
+
+  // brilho que segue o mouse nos cartões
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect();
+      c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+  });
+
+  // hero com leve parallax ao rolar
+  var hi=document.getElementById('heroInner');
+  if(!reduce)window.addEventListener('scroll',function(){var y=window.scrollY;if(y<900){
+    hi.style.transform='translateY('+(y*0.25)+'px) scale('+(1-y/4000)+')';hi.style.opacity=1-y/700;}},{passive:true});
+
+  // rede de pontos animada no fundo
+  var cv=document.getElementById('net');if(!cv||reduce)return;
+  var ctx=cv.getContext('2d'),W,H,pts=[],mouse={x:-999,y:-999},dpr=Math.min(window.devicePixelRatio||1,2);
+  function size(){W=cv.offsetWidth;H=cv.offsetHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.round(W*H/16000);pts=[];for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35});}
+  size();window.addEventListener('resize',size);
+  cv.parentNode.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+  cv.parentNode.addEventListener('mouseleave',function(){mouse.x=mouse.y=-999});
+  (function draw(){ctx.clearRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){var p=pts[i];p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+      var dm=Math.hypot(p.x-mouse.x,p.y-mouse.y);if(dm<140){p.x+=(p.x-mouse.x)/dm*.8;p.y+=(p.y-mouse.y)/dm*.8}
+      ctx.fillStyle='rgba(0,113,227,.45)';ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,6.283);ctx.fill();
+      for(var j=i+1;j<pts.length;j++){var q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
+        if(d<120){ctx.strokeStyle='rgba(0,113,227,'+(0.18*(1-d/120))+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}}
+    requestAnimationFrame(draw);})();
+})();
 </script>
 </body>
 </html>
